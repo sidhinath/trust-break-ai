@@ -197,7 +197,7 @@ export default function Threats() {
   ];
 
   return (
-    <div className="space-y-6 pb-6">
+    <div className="space-y-6 pb-6 pt-10 md:pt-2">
       <ScannerHeader
         icon={ShieldAlert}
         title="Global Threat Intelligence & Radar"
@@ -288,12 +288,12 @@ export default function Threats() {
           </div>
 
           {/* Category Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
+          <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap flex-nowrap no-scrollbar pt-1 pb-2">
             {["all", "message", "link", "phone", "qr"].map((filter) => (
               <button
                 key={filter}
                 onClick={() => setSelectedFilter(filter)}
-                className={`touch-manipulation min-h-[44px] min-w-[44px] px-3 py-1 rounded-lg text-xs font-bold capitalize transition-transform duration-75 active:scale-95 ${
+                className={`touch-manipulation min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap px-3 py-1 rounded-lg text-xs font-bold capitalize transition-transform duration-75 active:scale-95 ${
                   selectedFilter === filter
                     ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
                     : "bg-slate-800/40 text-slate-400 border border-slate-700/50 hover:text-slate-200"
