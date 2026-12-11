@@ -1,19 +1,26 @@
 ﻿import { useState } from 'react';
-import { Download, X } from 'lucide-react';
+import { Download, Loader2, X } from 'lucide-react';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
 
 export default function InstallBanner({ topOffsetClass = 'top-14' }) {
   const { isInstalled, promptInstall } = usePWAInstall();
   const [dismissed, setDismissed] = useState(false);
+  const [installing, setInstalling] = useState(false);
 
   if (isInstalled || dismissed) return null;
 
   const handleInstall = async () => {
-    const res = await promptInstall();
-    if (res?.manual) {
-      alert(
-        "To install TrustBreak AI:\n- iOS Safari: Tap Share -> Add to Home Screen\n- Android Chrome: Tap menu -> Install app / Add to Home screen"
-      );
+    if (installing) return;
+    setInstalling(true);
+    try {
+      const res = await promptInstall();
+      if (res?.manual) {
+        alert(
+          "To install TrustBreak AI:\n- iOS Safari: Tap Share -> Add to Home Screen\n- Android Chrome: Tap menu -> Install app / Add to Home screen"
+        );
+      }
+    } finally {
+      setInstalling(false);
     }
   };
 
@@ -45,9 +52,18 @@ export default function InstallBanner({ topOffsetClass = 'top-14' }) {
         <button
           type="button"
           onClick={handleInstall}
-          className="shrink-0 min-h-[40px] px-3.5 rounded-lg bg-emerald-500 text-slate-950 text-sm font-bold touch-manipulation active:scale-95 transition-transform"
+          disabled={installing}
+          aria-busy={installing}
+          className="shrink-0 min-h-[40px] px-3.5 rounded-lg bg-emerald-500 text-slate-950 text-sm font-bold inline-flex items-center justify-center gap-1.5 touch-manipulation active:scale-95 disabled:opacity-75 disabled:cursor-not-allowed disabled:active:scale-100 transition-transform"
         >
-          Install
+          {installing ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              <span>Installing...</span>
+            </>
+          ) : (
+            'Install'
+          )}
         </button>
 
         <button
