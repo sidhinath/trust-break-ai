@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { Share2, Copy, Check, X, Users, MessageCircle } from "lucide-react";
 import { triggerHaptic } from "@/lib/haptics";
 import VoiceAssistance from "./VoiceAssistance";
@@ -54,9 +55,9 @@ export default function TrustedContactModal({ isOpen, onClose, scanSummary }) {
 
   const speechText = "Trusted Contact Sharing. You can ask a family member or friend to inspect this message with you. Choose Share with Trusted Contact to send them a summary.";
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg border-2 border-slate-300 dark:border-slate-700 rounded-3xl shadow-2xl p-5 space-y-5"
+  const modalContent = (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="relative w-full max-w-lg max-h-[85vh] overflow-y-auto my-4 pb-6 border-2 border-slate-300 dark:border-slate-700 rounded-3xl shadow-2xl p-5 space-y-5"
         style={{ background: 'var(--tb-surface)', color: 'var(--tb-text)' }}>
         
         {/* Header */}
@@ -88,9 +89,9 @@ export default function TrustedContactModal({ isOpen, onClose, scanSummary }) {
         <VoiceAssistance textToRead={speechText} title="🔊 Listen to Instructions" />
 
         {/* Preview Summary Box */}
-        <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-xs font-mono text-slate-900 dark:text-slate-200 space-y-1 pointer-events-none">
-          <div className="font-bold text-emerald-700 dark:text-emerald-400 font-sans pointer-events-none">Summary Preview to Send:</div>
-          <p className="whitespace-pre-wrap leading-relaxed pointer-events-none">{defaultText}</p>
+        <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 max-h-36 overflow-y-auto text-sm font-mono text-slate-900 dark:text-slate-200 space-y-1">
+          <div className="font-bold text-emerald-700 dark:text-emerald-400 font-sans">Summary Preview to Send:</div>
+          <p className="whitespace-pre-wrap leading-relaxed">{defaultText}</p>
         </div>
 
         {/* Action Buttons */}
@@ -136,6 +137,8 @@ export default function TrustedContactModal({ isOpen, onClose, scanSummary }) {
       </div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(modalContent, document.body) : modalContent;
 }
 
 
