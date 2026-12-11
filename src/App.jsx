@@ -10,6 +10,7 @@ import AppErrorBoundary from '@/components/AppErrorBoundary'
 import OnboardingLanding from '@/components/auth/OnboardingLanding'
 import SplashScreen from '@/components/auth/SplashScreen'
 import SignInModal from '@/components/auth/SignInModal'
+import InstallBanner from '@/components/InstallBanner'
 import { SkeletonCard } from "@/components/ui/skeleton"
 
 const Router = HashRouter;
@@ -88,6 +89,7 @@ function AppInner() {
         <AppRoutes />
       </Router>
       <Toaster />
+      <InstallBanner topOffsetClass="top-16" />
 
       {/* Global auth modal — opened via useAuth().openSignIn() / openSignUp() from anywhere */}
       <SignInModal
