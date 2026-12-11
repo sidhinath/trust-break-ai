@@ -192,12 +192,23 @@ export function normalizeRouterVerdict(parsed, { provider, model, extra = {} } =
     parsed.summary || parsed.analysis || parsed.ai_analysis || ''
   )
 
+  // Extract new structured fields (fallback to empty arrays if missing)
+  const explanationBullets = Array.isArray(parsed.explanation_bullets)
+    ? parsed.explanation_bullets.map(String).filter(Boolean).slice(0, 5)
+    : []
+  const actionSteps = Array.isArray(parsed.action_steps)
+    ? parsed.action_steps.map(String).filter(Boolean).slice(0, 4)
+    : []
+
   return {
     // Unified central router schema
     score,
     verdict,
     summary,
     indicators,
+    // New structured explanation fields
+    explanation_bullets: explanationBullets,
+    action_steps: actionSteps,
     // Backward-compatible fields for all existing scanner UIs
     fraud_score: score,
     risk_level: verdict,

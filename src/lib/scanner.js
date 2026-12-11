@@ -572,6 +572,25 @@ export function analyzeMessageContent(message) {
   const similar = findSimilarScams(message)
   const reasonCodes = inferReasonCodes(message, '', signals, riskLevel)
 
+  const explanationBullets = riskLevel === 'safe'
+    ? ['No scam markers or manipulation patterns detected in this message.']
+    : [
+        matched.length > 0 ? `Contains ${matched.length} high-risk scam trigger word(s): ${matched.slice(0, 3).join(', ')}` : null,
+        /https?:\/\//.test(text) ? 'Includes an unverified external link that may redirect to a phishing site' : null,
+        /\b(immediately|urgent|act now|final warning|tonight|blocked|update your app|claim now)\b/.test(text) ? 'Uses aggressive urgency or threats to pressure you into acting without thinking' : null,
+        /\b(otp|pin|password|cvv|bank|pan|aadhaar|cif|credit limit|supermoney)\b/.test(text) ? 'Requests confidential banking credentials, OTPs, or payment authorizations' : null,
+        signals.impersonation ? 'Impersonates a known brand or organization without official verification' : null,
+      ].filter(Boolean)
+
+  const actionSteps = riskLevel === 'safe'
+    ? ['No action needed — this message appears safe.']
+    : [
+        'Do NOT click any links or call numbers in this message.',
+        'Do NOT share OTPs, PINs, passwords, or banking details with anyone.',
+        'Contact the organization directly using their official app or verified phone number.',
+        'Report this message to TrustBreak AI community database to protect others.',
+      ]
+
   return {
     fraud_score: finalScore,
     risk_level: riskLevel,
@@ -590,6 +609,8 @@ export function analyzeMessageContent(message) {
     threat_reconstruction: attackChain,
     similar_patterns: similar,
     reasonCodes,
+    explanation_bullets: explanationBullets,
+    action_steps: actionSteps,
     source: 'offline-heuristic',
     engine: 'heuristic',
     degraded: true,
@@ -915,6 +936,37 @@ export function analyzeUrlContent(rawUrl, intel = {}) {
     threat_reconstruction: attackChain,
     attack_intent: intent,
     reasonCodes,
+    explanation_bullets: riskLevel === 'safe'
+      ? [
+          `No phishing indicators detected on ${host}.`,
+          'Valid HTTPS encrypts the connection but does not prove the site is legitimate.',
+          'Domain structure shows no typosquatting, brand mimicry, or DNS obfuscation.',
+          'No community threat reports or malicious feed matches found.',
+        ]
+      : [
+          matchedBrand ? `Domain mimics ${matchedBrand.name} but is NOT hosted on official ${matchedBrand.legitimate}` : null,
+          testPage.matched ? `This is a known security test page (${testPage.name}) — deliberately simulates an attack` : null,
+          isIpLiteral ? 'URL uses a raw IP address instead of a domain name' : null,
+          shortener ? `Uses URL shortener (${shortener}) to conceal the true destination` : null,
+          SUSPICIOUS_TLDS.has(tld) ? `High-abuse TLD (.${tld}) widely used for disposable phishing sites` : null,
+          labels.length > 3 ? `Excessive subdomain nesting (${labels.length} levels) indicative of DNS cloaking` : null,
+          hyphenCount >= 2 ? `Multiple hyphens in hostname (${hyphenCount}) — common in lookalike domains` : null,
+          pageContext.points > 0 ? `Page content shows phishing indicators: ${pageContext.matched.join('; ')}` : null,
+          domainAgeDays <= 30 ? `Domain is only ${Math.round(domainAgeDays)} days old — newly registered infrastructure` : null,
+          communityReports > 0 ? `${Math.round(communityReports)} community threat report(s) recorded for this domain` : null,
+          knownMalicious ? 'Domain listed in verified malicious-domain threat feed' : null,
+        ].filter(Boolean),
+    action_steps: riskLevel === 'safe'
+      ? [
+          'Safe to visit — but always verify the URL spelling in your browser address bar.',
+          'Use official apps or bookmarks for banking and sensitive accounts.',
+        ]
+      : [
+          'Do NOT enter any login credentials, OTPs, PINs, or payment details on this site.',
+          'Close this tab immediately and open the official site via app or saved bookmark.',
+          'If you entered credentials, change passwords and contact your bank immediately.',
+          'Report this URL to TrustBreak AI community database to protect others.',
+        ],
     source: 'offline-heuristic',
     engine: 'heuristic',
     degraded: true,

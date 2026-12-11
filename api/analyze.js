@@ -359,7 +359,9 @@ const REASON_CODES_INSTRUCTION = `
 - reasonCodes (array of strings, choose ONLY from this exact list, pick all that apply):
   URGENCY_LANGUAGE, IMPERSONATES_BRAND, REQUESTS_OTP, LOOKALIKE_DOMAIN, PUNYCODE_DOMAIN,
   NEWLY_REGISTERED_DOMAIN, REQUESTS_PAYMENT, KNOWN_MALICIOUS_DOMAIN, SUSPICIOUS_ATTACHMENT_QR, GENERIC_GREETING
-- explanation (concise 1-2 sentence plain-English summary of the top threat factor)`
+- explanation (concise 1-2 sentence plain-English summary of the top threat factor)
+- explanation_bullets (array of 3-5 short bullet points: each explains ONE specific reason this looks like a scam, in plain language)
+- action_steps (array of 3-4 short bullet points: concrete actions the user should take NOW to stay safe)`
 
 const KEY_PLACEHOLDER_MARKERS = ['placeholder', 'your_groq', 'your-key', 'changeme', 'xxxx']
 
@@ -477,6 +479,8 @@ Return STRICT JSON only with keys:
 - analysis (clear, professional explanation of why this is or isn't a scam)
 - attack_intent (plain-English summary of what the attacker is attempting to accomplish)
 - signals (object with keys: urgency, financial, credential, impersonation, coercion - short string or null for each)
+- explanation_bullets (array of 3-5 short bullet points: each explains ONE specific reason this looks like a scam, in plain language)
+- action_steps (array of 3-4 short bullet points: concrete actions the user should take NOW to stay safe)
 ${REASON_CODES_INSTRUCTION}`
   } else if (type === 'link') {
     const pageTitle = String(payload?.title || payload?.page_title || '').slice(0, 300)
@@ -503,6 +507,8 @@ Return STRICT JSON only with keys:
 - analysis (clear, professional explanation of the domain threat)
 - attack_intent (plain-English summary of what the attacker wants)
 - impersonated_brand (string of brand being mimicked, or null)
+- explanation_bullets (array of 3-5 short bullet points: each explains ONE specific reason this URL looks like a phishing/scam site, in plain language)
+- action_steps (array of 3-4 short bullet points: concrete actions the user should take NOW to stay safe)
 ${REASON_CODES_INSTRUCTION}`
   } else if (type === 'report') {
     prompt = `Analyze this community scam report for threat validation:
@@ -515,6 +521,8 @@ Return STRICT JSON only with keys:
 - fraud_score (number 0-100)
 - risk_level ("safe" | "suspicious" | "scam")
 - ai_analysis (summary explanation of threat pattern)
+- explanation_bullets (array of 3-5 short bullet points: why this report pattern is a known scam)
+- action_steps (array of 3-4 short bullet points: what users should do if they encounter this)
 ${REASON_CODES_INSTRUCTION}`
   } else {
     return null

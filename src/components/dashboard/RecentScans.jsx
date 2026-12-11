@@ -1,8 +1,10 @@
 import React from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { MessageSquareWarning, Link2, Image, ShieldCheck, Trash2 } from "lucide-react";
+import { MessageSquareWarning, Link2, Image, ShieldCheck, Trash2, Share2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { deleteScanHistory } from "@/lib/data";
+
+import { formatShareMessage } from "@/utils/share";
 
 const iconMap = {
   message: MessageSquareWarning,
@@ -10,8 +12,30 @@ const iconMap = {
   screenshot: Image,
 };
 
+const isMobile = () => /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
 export default function RecentScans({ scans = [] }) {
   const queryClient = useQueryClient();
+
+  const handleShare = (scan) => {
+    const message = formatShareMessage({
+      riskLevel: scan.risk_level,
+      fraudScore: scan.fraud_score,
+      scanType: scan.scan_type,
+      content: scan.input_content,
+    });
+
+    if (isMobile()) {
+      const url = `https://wa.me/?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank');
+    } else {
+      navigator.clipboard.writeText(message).then(() => {
+        alert('Scam warning copied to clipboard!');
+      }).catch(() => {
+        alert('Failed to copy. Please try again.');
+      });
+    }
+  };
 
   const handleDelete = async (id) => {
     // Optimistic removal from the query cache so the row vanishes immediately
@@ -96,6 +120,18 @@ export default function RecentScans({ scans = [] }) {
                   {new Date(scan.created_date || scan.created_at || Date.now()).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                 </span>
               </div>
+
+              <button
+                onClick={(e) => {
+                  e.stopPropagation()
+                  handleShare(scan)
+                }}
+                className="touch-manipulation min-h-[44px] shrink-0 rounded-lg px-3 py-2 flex items-center gap-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25 hover:border-emerald-500/50 transition-all duration-75 active:scale-95"
+                aria-label="Share scam warning"
+              >
+                <Share2 className="w-4 h-4" />
+                <span className="text-sm font-semibold hidden sm:inline">Share Warning</span>
+              </button>
 
               <button
                 onClick={(e) => {
