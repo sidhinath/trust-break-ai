@@ -28,9 +28,11 @@ const AppRoutes = () => {
     <Routes>
       <Route path="/" element={
         <LayoutWrapper currentPageName={mainPageKey}>
-          <Suspense fallback={<SkeletonCard className="h-[560px]" />}>
-            <MainPage />
-          </Suspense>
+          <AppErrorBoundary key={mainPageKey} inline>
+            <Suspense key={mainPageKey} fallback={<SkeletonCard className="h-[560px]" />}>
+              <MainPage />
+            </Suspense>
+          </AppErrorBoundary>
         </LayoutWrapper>
       } />
       {/* Legacy hub links now land directly on a dedicated scanner. */}
@@ -41,9 +43,11 @@ const AppRoutes = () => {
           path={`/${path}`}
           element={
             <LayoutWrapper currentPageName={path}>
-              <Suspense fallback={<SkeletonCard className="h-[560px]" />}>
-                <Page />
-              </Suspense>
+              <AppErrorBoundary key={path} inline>
+                <Suspense key={path} fallback={<SkeletonCard className="h-[560px]" />}>
+                  <Page />
+                </Suspense>
+              </AppErrorBoundary>
             </LayoutWrapper>
           }
         />

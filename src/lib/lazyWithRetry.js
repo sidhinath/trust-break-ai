@@ -1,4 +1,4 @@
-import { lazy } from 'react'
+import { createElement, lazy } from 'react'
 import { reloadAppOnce } from '@/lib/pwaUpdate'
 
 /**
@@ -62,13 +62,14 @@ async function importWithRetry(importer, retries, retryDelay) {
       }
 
       if (reloadForChunkError()) {
-        // Keep Suspense pending while the browser navigates away, so the
-        // error boundary never flashes before the reload lands.
-        return new Promise(() => {})
+        // Wait briefly while the browser navigates away; if reload does not
+        // unload the page (e.g. blocked/cancelled in a WebView), surface the
+        // error instead of leaving Suspense pending forever.
+        await wait(3000)
       }
 
-      // Reload already attempted recently — let the boundary keep a transient
-      // loader visible instead of looping or showing a blocking update prompt.
+      // Reload already attempted recently or did not unload — throw so the
+      // error boundary can show a recoverable retry/reload state.
       throw error
     }
   }
@@ -79,5 +80,24 @@ async function importWithRetry(importer, retries, retryDelay) {
  * failures on mobile and slow networks.
  */
 export function lazyWithRetry(importer, { retries = 1, retryDelay = DEFAULT_RETRY_DELAY_MS } = {}) {
-  return lazy(() => importWithRetry(importer, retries, retryDelay))
+  let LazyComponent = null
+
+  const createLazy = () =>
+    lazy(() =>
+      importWithRetry(importer, retries, retryDelay).catch((error) => {
+        // Reset so a manual retry or re-navigation can re-attempt the import
+        // instead of hitting React.lazy's permanently cached rejection.
+        LazyComponent = null
+        throw error
+      })
+    )
+
+  LazyComponent = createLazy()
+
+  return function LazyRoute(props) {
+    if (!LazyComponent) {
+      LazyComponent = createLazy()
+    }
+    return createElement(LazyComponent, props)
+  }
 }

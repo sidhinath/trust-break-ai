@@ -19,7 +19,9 @@ export default class AppErrorBoundary extends React.Component {
       hasError: false,
       errorMessage: '',
       isChunkError: false,
+      isReloading: false,
     }
+    this.reloadFallbackTimer = null
   }
 
   static getDerivedStateFromError(error) {
@@ -27,17 +29,36 @@ export default class AppErrorBoundary extends React.Component {
       hasError: true,
       errorMessage: error?.message || 'Unexpected application error',
       isChunkError: isChunkLoadError(error),
+      isReloading: false,
     }
+  }
+
+  clearReloadTimer() {
+    if (this.reloadFallbackTimer) {
+      clearTimeout(this.reloadFallbackTimer)
+      this.reloadFallbackTimer = null
+    }
+  }
+
+  componentWillUnmount() {
+    this.clearReloadTimer()
   }
 
   componentDidCatch(error, info) {
     console.error('AppErrorBoundary caught an error:', error, info)
 
     if (isChunkLoadError(error)) {
-      // Already guarded by `last_auto_reload` (10s). If a reload happened very
-      // recently this returns false and the transient loader stays until the
-      // next navigation/update check — no blocking prompt is ever rendered.
-      reloadAppOnce({ reason: 'chunk-error' })
+      // Trigger at most one auto-reload per 10s window. Only show the spinner
+      // while that reload is actively in flight; otherwise fall back to the
+      // recoverable UI so the user is never stuck on an infinite spinner.
+      const reloading = reloadAppOnce({ reason: 'chunk-error' })
+      if (reloading) {
+        this.setState({ isReloading: true })
+        this.clearReloadTimer()
+        this.reloadFallbackTimer = setTimeout(() => {
+          this.setState({ isReloading: false })
+        }, 3500)
+      }
     }
   }
 
@@ -46,19 +67,22 @@ export default class AppErrorBoundary extends React.Component {
   }
 
   handleReset = () => {
+    this.clearReloadTimer()
     this.setState({
       hasError: false,
       errorMessage: '',
       isChunkError: false,
+      isReloading: false,
     })
   }
 
   renderChunkRecovery() {
+    const heightClass = this.props.inline ? 'min-h-[60vh]' : 'min-h-[100dvh]'
     return (
       <div
         role="status"
         aria-label="Restarting TrustBreak AI"
-        className="flex min-h-[100dvh] w-full items-center justify-center"
+        className={`flex ${heightClass} w-full items-center justify-center`}
         style={{ background: 'var(--tb-bg)' }}
       >
         <Loader2 className="h-5 w-5 animate-spin" style={{ color: 'var(--tb-neon)' }} />
@@ -67,12 +91,15 @@ export default class AppErrorBoundary extends React.Component {
   }
 
   renderApplicationError() {
-    const { errorMessage } = this.state
+    const { errorMessage, isChunkError } = this.state
+    const wrapperClass = this.props.inline
+      ? 'flex min-h-[60vh] w-full items-center justify-center px-4 py-10'
+      : 'flex min-h-screen w-full items-center justify-center overflow-y-auto px-4 py-10'
 
     return (
       <div
-        className="flex min-h-screen w-full items-center justify-center overflow-y-auto px-4 py-10"
-        style={{ minHeight: '100dvh', background: 'var(--tb-bg)' }}
+        className={wrapperClass}
+        style={this.props.inline ? undefined : { minHeight: '100dvh', background: 'var(--tb-bg)' }}
       >
         <div
           role="alertdialog"
@@ -82,15 +109,17 @@ export default class AppErrorBoundary extends React.Component {
         >
           <p
             className="text-xs font-bold uppercase tracking-widest"
-            style={{ color: 'var(--tb-red)' }}
+            style={{ color: isChunkError ? 'var(--tb-neon)' : 'var(--tb-red)' }}
           >
-            Application Error
+            {isChunkError ? 'Module Load Interrupted' : 'Application Error'}
           </p>
           <h1 id="tb-app-error-title" className="text-xl font-extrabold text-white sm:text-2xl">
-            Something went wrong.
+            {isChunkError ? 'Could not load this view.' : 'Something went wrong.'}
           </h1>
           <p className="text-sm" style={{ color: 'var(--tb-text-dim)' }}>
-            TrustBreak AI encountered an unexpected error. Your session is safe, but this view could not render.
+            {isChunkError
+              ? 'The page module failed to download—either a new version was deployed or your connection dropped. Try again or reload the app.'
+              : 'TrustBreak AI encountered an unexpected error. Your session is safe, but this view could not render.'}
           </p>
           <div
             className="break-all rounded-xl px-3 py-2 text-xs font-medium"
@@ -118,7 +147,7 @@ export default class AppErrorBoundary extends React.Component {
 
   render() {
     if (!this.state.hasError) return this.props.children
-    if (this.state.isChunkError) return this.renderChunkRecovery()
+    if (this.state.isChunkError && this.state.isReloading) return this.renderChunkRecovery()
     return this.renderApplicationError()
   }
 }
