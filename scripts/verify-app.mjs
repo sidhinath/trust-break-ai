@@ -183,7 +183,7 @@ check('PWA service worker: syntax, immediate activation, and network-first navig
   assert.match(sw, /self\.clients\.claim\(\)/, 'Missing clients.claim()')
   assert.match(sw, /request\.mode === ['"]navigate['"]/, 'Missing navigation-first branch')
   assert.match(sw, /fetch\(request\)/, 'Navigation branch must call fetch(request)')
-  assert.match(sw, /CACHE_VERSION = ['"]v3['"]/, 'Expected cache version v3')
+  assert.match(sw, /CACHE_VERSION = ['"]v4['"]/, 'Expected cache version v4')
 
   const precacheBlock = sw.match(/const PRECACHE_ASSETS = \[([\s\S]*?)\]/)?.[1] || ''
   assert.ok(precacheBlock.includes("'/index.html'"), 'Expected /index.html in offline precache')

@@ -222,44 +222,48 @@ export default function MessageScanner() {
 
       {/* Result Display */}
       {result && !scanning && (
-        <div className="space-y-6">
+        <div className="flex flex-col gap-6">
           {/* Senior Plain-Language Explanation */}
-          <SeniorScanExplanation result={result} rawInput={message} scanType="message" />
+          <div className="order-2 md:order-1">
+            <SeniorScanExplanation result={result} rawInput={message} scanType="message" />
+          </div>
 
           {/* Ask Trusted Contact Trigger Button */}
-          <div className="flex justify-end">
+          <div className="order-3 md:order-2 flex justify-end">
             <button
               onClick={async () => {
                 await triggerHaptic("light");
                 setShowTrustedContact(true);
               }}
-              className="touch-manipulation min-h-[44px] min-w-[44px] h-11 px-4 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/40 font-bold text-xs flex items-center gap-2 transition-transform duration-75 active:scale-95 cursor-pointer">
+              className="w-full sm:w-auto justify-center touch-manipulation min-h-[44px] min-w-[44px] h-11 px-4 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/40 font-bold text-xs flex items-center gap-2 transition-transform duration-75 active:scale-95 cursor-pointer">
               <Users className="w-4 h-4" />
               <span>Ask Trusted Contact / Family Member</span>
             </button>
           </div>
 
           {/* Detailed Technical Fraud Score Display */}
-          <FraudScoreDisplay
-            score={result.fraud_score}
-            riskLevel={result.risk_level}
-            confidence={result.confidence || "high"}
-            reasons={result.reasons}
-            analysis={result.analysis || result.ai_analysis}
-            attackIntent={result.attack_intent}
-            signals={result.signals}
-            threatReconstruction={result.threat_reconstruction}
-            similarPatterns={result.similar_patterns}
-            reasonCodes={result.reasonCodes || []}
-            source={result.source}
-            rawScanData={{
-              scan_type: "message",
-              input_content: message,
-              fraud_score: result.fraud_score,
-              analysis: result.analysis || result.ai_analysis,
-              reasons: result.reasons,
-            }}
-          />
+          <div className="order-1 md:order-3">
+            <FraudScoreDisplay
+              score={result.fraud_score}
+              riskLevel={result.risk_level}
+              confidence={result.confidence || "high"}
+              reasons={result.reasons}
+              analysis={result.analysis || result.ai_analysis}
+              attackIntent={result.attack_intent}
+              signals={result.signals}
+              threatReconstruction={result.threat_reconstruction}
+              similarPatterns={result.similar_patterns}
+              reasonCodes={result.reasonCodes || []}
+              source={result.source}
+              rawScanData={{
+                scan_type: "message",
+                input_content: message,
+                fraud_score: result.fraud_score,
+                analysis: result.analysis || result.ai_analysis,
+                reasons: result.reasons,
+              }}
+            />
+          </div>
         </div>
       )}
 

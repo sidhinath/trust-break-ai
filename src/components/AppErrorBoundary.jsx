@@ -4,13 +4,17 @@ import { Button } from '@/components/ui/button'
 import { isChunkLoadError } from '@/lib/lazyWithRetry'
 import { reloadAppOnce } from '@/lib/pwaUpdate'
 
+function isChunkFailure(error) {
+  const message = typeof error?.message === 'string' ? error.message : ''
+  return message.includes('Failed to fetch dynamically imported module') || isChunkLoadError(error)
+}
+
 /**
  * Last-resort boundary for real render errors.
  *
- * Stale-chunk failures are handled silently: lazyWithRetry() reloads once with
- * the shared sessionStorage guard, and this boundary only shows a small
- * transient loader while the browser navigates. There is no update prompt and
- * no "Refresh Now" button anywhere in the recovery path.
+ * Stale-chunk failures trigger a one-time reload via reloadAppOnce (guarded in
+ * sessionStorage so it cannot loop), showing a transient spinner only while
+ * that reload is in flight and falling back to a recoverable prompt otherwise.
  */
 export default class AppErrorBoundary extends React.Component {
   constructor(props) {
@@ -28,7 +32,7 @@ export default class AppErrorBoundary extends React.Component {
     return {
       hasError: true,
       errorMessage: error?.message || 'Unexpected application error',
-      isChunkError: isChunkLoadError(error),
+      isChunkError: isChunkFailure(error),
       isReloading: false,
     }
   }
@@ -47,7 +51,7 @@ export default class AppErrorBoundary extends React.Component {
   componentDidCatch(error, info) {
     console.error('AppErrorBoundary caught an error:', error, info)
 
-    if (isChunkLoadError(error)) {
+    if (isChunkFailure(error)) {
       // Trigger at most one auto-reload per 10s window. Only show the spinner
       // while that reload is actively in flight; otherwise fall back to the
       // recoverable UI so the user is never stuck on an infinite spinner.

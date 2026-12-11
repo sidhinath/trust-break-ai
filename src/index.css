@@ -144,6 +144,7 @@
      sticky header working (unlike `overflow-x: hidden` on the body itself). */
   html {
     overflow-x: hidden;
+    background-color: var(--tb-bg);
   }
 
   body {
@@ -457,10 +458,10 @@ textarea::placeholder {
   }
 
   .tb-header {
-    background-color: rgba(255, 255, 255, 0.96) !important;
+    background-color: #ffffff !important;
   }
   .dark .tb-header {
-    background-color: rgba(7, 12, 22, 0.96) !important;
+    background-color: #070c16 !important;
   }
 
   /* Simplify large decorative glows/shadows on mobile. */

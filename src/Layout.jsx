@@ -516,7 +516,7 @@ export default function Layout({ children, currentPageName }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col transition-colors duration-300 relative" onClickCapture={handleProtectedLinkClick}
+    <div className="min-h-screen min-h-[100dvh] flex flex-col transition-colors duration-300 relative" onClickCapture={handleProtectedLinkClick}
       style={{ background: 'var(--tb-bg)', color: 'var(--tb-text)' }}>
       
       {/* ThreeUI Ambient Living Particle Drift Field */}
@@ -1009,7 +1009,7 @@ export default function Layout({ children, currentPageName }) {
       </aside>
 
       {/* Main Content Viewport - Dynamically adjusts padding based on sidebar state */}
-      <main className={`relative z-10 pt-16 pb-24 md:pb-8 flex-1 w-full overflow-x-hidden ${
+      <main className={`relative z-10 pt-20 pb-28 md:pb-8 flex-1 w-full overflow-x-hidden ${
         sidebarOpen ? 'md:pl-72 2xl:pl-80' : 'md:pl-16'
       }`}>
         <div className="max-w-5xl lg:max-w-7xl 2xl:max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16 w-full">
@@ -1046,7 +1046,7 @@ export default function Layout({ children, currentPageName }) {
       </main>
 
       {/* Mobile Bottom Bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#070c16] border-t border-slate-800 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-colors duration-300">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#070c16] border-t border-slate-800 pb-[env(safe-area-inset-bottom)]">
         <div className="flex items-center justify-around py-2 px-1">
           {bottomNavItems.map(item => {
             const Icon = item.icon;

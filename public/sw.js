@@ -5,7 +5,7 @@
 // network-first so a stale index.html can never pin an old build.
 
 const CACHE_PREFIX = 'trustbreak-';
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${CACHE_VERSION}`;
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
 
@@ -116,9 +116,10 @@ self.addEventListener('fetch', (event) => {
       fetch(request)
         .then((response) => {
           if (response && response.ok) {
+            const responseToCache = response.clone();
             event.waitUntil(
               caches.open(SHELL_CACHE).then((cache) =>
-                cache.put('/index.html', response.clone())
+                cache.put('/index.html', responseToCache)
               )
             );
           }
@@ -145,8 +146,9 @@ self.addEventListener('fetch', (event) => {
 
         return fetch(request).then((response) => {
           if (response && response.ok) {
+            const responseToCache = response.clone();
             event.waitUntil(
-              caches.open(STATIC_CACHE).then((cache) => cache.put(request, response.clone()))
+              caches.open(STATIC_CACHE).then((cache) => cache.put(request, responseToCache))
             );
           }
           return response;

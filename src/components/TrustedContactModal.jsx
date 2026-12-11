@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Share2, Copy, Check, X, Users } from "lucide-react";
+import { Share2, Copy, Check, X, Users, MessageCircle } from "lucide-react";
 import { triggerHaptic } from "@/lib/haptics";
 import VoiceAssistance from "./VoiceAssistance";
 
@@ -33,6 +33,12 @@ export default function TrustedContactModal({ isOpen, onClose, scanSummary }) {
     } else {
       copyToClipboard();
     }
+  };
+
+  const handleWhatsAppShare = async () => {
+    await triggerHaptic("medium");
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(defaultText)}`;
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   };
 
   const copyToClipboard = async () => {
@@ -89,6 +95,15 @@ export default function TrustedContactModal({ isOpen, onClose, scanSummary }) {
 
         {/* Action Buttons */}
         <div className="space-y-2.5">
+          <button
+            type="button"
+            onClick={handleWhatsAppShare}
+            className="w-full h-12 rounded-2xl bg-[#25D366] hover:bg-[#22c35e] text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg hover:brightness-105 active:scale-95 transition-all cursor-pointer touch-manipulation"
+          >
+            <MessageCircle className="w-4 h-4 pointer-events-none" />
+            <span className="pointer-events-none">Share on WhatsApp</span>
+          </button>
+
           <button
             type="button"
             onClick={handleNativeShare}
